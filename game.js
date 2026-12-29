@@ -34,7 +34,7 @@ function createRoom(sid) {
     code: newCode(),
     adminSid: sid, // админ — тот, кто создал комнату
     phase: 'lobby', // lobby | draw | revealed | finished
-    players: new Map(), // sid -> { name, moves, hash }
+    players: new Map(), // sid -> { name, moves }
     pending: null, // объявленные пары следующего раунда, ещё без результата
     rounds: [],
     champion: null,
@@ -64,12 +64,6 @@ function byName(room, name) {
   return [...room.players.values()].find((player) => player.name.toLowerCase() === lower);
 }
 
-// Отпечаток игрока: имя + его выборы. От него зависит порядок в сетке,
-// поэтому разбиение на пары одинаково на любом запуске с теми же данными.
-function fingerprint(name, moves) {
-  return crypto.createHash('sha256').update(`${name}|${moves.join(',')}`).digest('hex');
-}
-
 function join(room, sid, rawName, moves) {
   if (room.phase !== 'lobby') throw fail(409, 'Набор в эту игру уже закрыт');
   if (room.players.has(sid)) throw fail(409, 'Ты уже в игре');
@@ -82,7 +76,7 @@ function join(room, sid, rawName, moves) {
   if (!moves.every((move) => MOVES.includes(move))) throw fail(400, 'Недопустимая фигура');
   if (byName(room, name)) throw fail(409, 'Это имя уже занято');
 
-  room.players.set(sid, { name, moves: moves.slice(), hash: fingerprint(name, moves) });
+  room.players.set(sid, { name, moves: moves.slice() });
   return name;
 }
 
@@ -131,19 +125,25 @@ function drawPairs(room, sid) {
     : advancing(room, room.rounds[room.rounds.length - 1]);
   if (contenders.length < 2) throw fail(409, 'Нужно минимум два игрока');
 
-  contenders.sort((x, y) => x.hash.localeCompare(y.hash));
+  const number = room.rounds.length + 1;
+  const seed = `${number}|${Date.now()}|${crypto.randomBytes(16).toString('hex')}`;
+  const ranked = contenders.map(({ name, moves }) => ({
+    name,
+    hash: crypto.createHash('sha256').update(`${seed}|${name}|${moves.join(',')}`).digest('hex'),
+  }));
+  ranked.sort((x, y) => x.hash.localeCompare(y.hash));
 
   const pairs = [];
   let bye = null;
-  for (let i = 0; i < contenders.length; i += 2) {
-    if (i + 1 >= contenders.length) {
-      bye = contenders[i].name;
+  for (let i = 0; i < ranked.length; i += 2) {
+    if (i + 1 >= ranked.length) {
+      bye = ranked[i].name;
       break;
     }
-    pairs.push({ a: contenders[i].name, b: contenders[i + 1].name });
+    pairs.push({ a: ranked[i].name, b: ranked[i + 1].name });
   }
 
-  room.pending = { number: room.rounds.length + 1, pairs, bye };
+  room.pending = { number, pairs, bye };
   room.phase = 'draw';
   return room.pending;
 }
