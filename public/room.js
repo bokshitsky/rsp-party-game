@@ -95,8 +95,6 @@
       action: 'Объявить пары следующего раунда',
     },
     finished: {
-      title: 'Игра завершена',
-      text: 'Можно собрать всех заново.',
       action: 'Новая игра',
     },
   };
@@ -192,6 +190,10 @@
   }
 
   function render(state) {
+    if (state.phase !== latest?.phase && !WATCHING) {
+      if (state.phase === 'finished') els.rounds.after(els['status-block']);
+      else els.pending.before(els['status-block']);
+    }
     latest = state;
     const info = STATUS[state.phase];
     const canJoin = state.phase === 'lobby' && !state.you.joined && !WATCHING;
@@ -209,8 +211,13 @@
         ? `Ты: ${state.you.name}${state.you.isAdmin ? ' · ведёшь игру' : ''}`
         : (state.you.isAdmin ? 'Ты ведёшь игру' : 'Наблюдатель'));
 
-    els['status-title'].textContent = info.title;
-    els['status-text'].textContent = info.text;
+    const finished = state.phase === 'finished';
+    show(els['status-block'], !WATCHING && (!finished || state.you.isAdmin));
+    show(els['status-title'], !finished);
+    show(els['status-text'], !finished);
+    els['admin-bar'].style.marginTop = finished ? '0' : '18px';
+    els['status-title'].textContent = info.title ?? '';
+    els['status-text'].textContent = info.text ?? '';
 
     show(els['admin-bar'], state.you.isAdmin && !WATCHING);
     els['admin-action'].textContent = info.action;
@@ -345,11 +352,7 @@
     location.reload();
   });
 
-  show(els['status-block'], !WATCHING);
-  if (WATCHING) {
-    els['room-view'].classList.add('watching');
-    els['room-view'].prepend(els.champion);
-  }
+  if (WATCHING) els['room-view'].classList.add('watching');
   show(els['switch-user'], !WATCHING);
 
   poll();
