@@ -475,6 +475,11 @@ input[type='text']:focus {
   border-radius: 10px;
 }
 
+/* В самом QR-коде уже есть белые поля шириной 32px. */
+.watching #invite-qr {
+  margin: 0 0 -24px -24px;
+}
+
 .invite-label {
   font-size: 11px;
   letter-spacing: 0.18em;

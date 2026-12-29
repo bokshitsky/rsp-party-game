@@ -211,7 +211,6 @@
 
     els['status-title'].textContent = info.title;
     els['status-text'].textContent = info.text;
-    show(els['status-block'], !WATCHING || state.phase !== 'finished');
 
     show(els['admin-bar'], state.you.isAdmin && !WATCHING);
     els['admin-action'].textContent = info.action;
@@ -240,8 +239,9 @@
 
     if (WATCHING) {
       const lastRound = els.rounds.firstElementChild;
-      if (lastRound) lastRound.after(els['players-block']);
-      else els.pending.before(els['players-block']);
+      if (state.phase === 'lobby') els['invite-block'].before(els['players-block']);
+      else if (lastRound) lastRound.after(els['players-block']);
+      else els.pending.after(els['players-block']);
     }
   }
 
@@ -345,7 +345,11 @@
     location.reload();
   });
 
-  if (WATCHING) els['room-view'].prepend(els.champion);
+  show(els['status-block'], !WATCHING);
+  if (WATCHING) {
+    els['room-view'].classList.add('watching');
+    els['room-view'].prepend(els.champion);
+  }
   show(els['switch-user'], !WATCHING);
 
   poll();
