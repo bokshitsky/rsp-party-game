@@ -14,7 +14,7 @@
   const els = {};
   for (const id of ['missing', 'join-view', 'room-view', 'name', 'slots', 'submit', 'undo',
     'clear', 'random', 'join-error', 'status-title', 'status-text', 'admin-bar', 'admin-action',
-    'watch-note', 'error', 'invite-block', 'invite-players', 'invite-link', 'copy',
+    'watch-note', 'error', 'invite-block', 'invite-players', 'invite-link', 'invite-qr', 'copy',
     'invite-watch', 'watch-link', 'copy-watch', 'players', 'player-count', 'pending',
     'rounds', 'champion', 'me', 'switch-user']) {
     els[id] = document.getElementById(id);
@@ -222,7 +222,14 @@
     show(els['invite-players'], showPlayerLink);
     show(els['invite-watch'], !WATCHING);
     show(els['invite-block'], showPlayerLink || !WATCHING);
-    els['invite-link'].textContent = `${location.origin}/room/${state.code}`;
+    if (showPlayerLink && !els['invite-qr'].src) {
+      const playerUrl = `${location.origin}/room/${state.code}`;
+      els['invite-link'].textContent = playerUrl;
+      const qr = qrcode(0, 'M');
+      qr.addData(playerUrl);
+      qr.make();
+      els['invite-qr'].src = qr.createDataURL(8);
+    }
     els['watch-link'].textContent = `${location.origin}/room/${state.code}/watch`;
 
     renderPlayers(state);

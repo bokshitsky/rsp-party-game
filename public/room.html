@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Комната · Камень Ножницы Бумага</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -29,7 +30,7 @@
     <!-- Выбор имени и фигур: виден, пока ты не в игре -->
     <section class="block hidden" id="join-view">
       <div class="block-title">01 · Имя</div>
-      <input id="name" type="text" placeholder="Как тебя звать" maxlength="24" autocomplete="off">
+      <input id="name" type="text" placeholder="Ваше имя" maxlength="24" autocomplete="off">
 
       <div class="block-title" style="margin-top:28px">02 · Десять фигур подряд</div>
       <div class="slots" id="slots"></div>
@@ -78,6 +79,7 @@
             <code id="invite-link"></code>
             <button class="btn" id="copy" type="button">Скопировать</button>
           </div>
+          <img id="invite-qr" alt="QR-код для входа в игру">
         </div>
         <div class="hidden" id="invite-watch" style="margin-top:18px">
           <div class="invite-label">Только смотреть — например, вывести на экран</div>
@@ -105,6 +107,7 @@
   </div>
 
   <script src="/shapes.js"></script>
+  <script src="/qrcode.js"></script>
   <script src="/room.js"></script>
 </body>
 </html>

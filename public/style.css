@@ -468,6 +468,13 @@ input[type='text']:focus {
 }
 
 /* Ссылка-приглашение */
+#invite-qr {
+  display: block;
+  max-width: 100%;
+  margin: 16px auto 0;
+  border-radius: 10px;
+}
+
 .invite-label {
   font-size: 11px;
   letter-spacing: 0.18em;
