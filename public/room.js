@@ -14,7 +14,7 @@
   const els = {};
   for (const id of ['missing', 'join-view', 'room-view', 'name', 'slots', 'submit', 'undo',
     'clear', 'random', 'join-error', 'status-title', 'status-text', 'admin-bar', 'admin-action',
-    'watch-note', 'error', 'invite-block', 'invite-players', 'invite-link', 'invite-qr', 'copy',
+    'status-block', 'players-block', 'error', 'invite-block', 'invite-players', 'invite-link', 'invite-qr', 'copy',
     'invite-watch', 'watch-link', 'copy-watch', 'players', 'player-count', 'pending',
     'rounds', 'champion', 'me', 'switch-user']) {
     els[id] = document.getElementById(id);
@@ -169,7 +169,7 @@
   }
 
   function renderRounds(state) {
-    els.rounds.innerHTML = state.rounds.map((round) => {
+    els.rounds.innerHTML = state.rounds.slice().reverse().map((round) => {
       const bye = round.bye
         ? `<div class="bye">${escapeHtml(round.bye)} — прошёл без боя</div>`
         : '';
@@ -198,7 +198,9 @@
 
     show(els.missing, false);
     show(els['room-view'], true);
+    const opening = canJoin && els['join-view'].classList.contains('hidden');
     show(els['join-view'], canJoin);
+    if (opening && !els.name.value) els.name.focus();
     if (canJoin) renderPicker();
 
     els.me.textContent = WATCHING
@@ -208,9 +210,8 @@
         : (state.you.isAdmin ? 'Ты ведёшь игру' : 'Наблюдатель'));
 
     els['status-title'].textContent = info.title;
-    els['status-text'].textContent = state.phase === 'lobby' && state.players.length < 2
-      ? 'Нужно минимум два игрока — отправь остальным ссылку ниже.'
-      : info.text;
+    els['status-text'].textContent = info.text;
+    show(els['status-block'], !WATCHING || state.phase !== 'finished');
 
     show(els['admin-bar'], state.you.isAdmin && !WATCHING);
     els['admin-action'].textContent = info.action;
@@ -236,6 +237,12 @@
     renderPending(state);
     renderRounds(state);
     renderChampion(state);
+
+    if (WATCHING) {
+      const lastRound = els.rounds.firstElementChild;
+      if (lastRound) lastRound.after(els['players-block']);
+      else els.pending.before(els['players-block']);
+    }
   }
 
   /* ── Обмен с сервером ────────────────────────────── */
@@ -338,7 +345,7 @@
     location.reload();
   });
 
-  show(els['watch-note'], WATCHING);
+  if (WATCHING) els['room-view'].prepend(els.champion);
   show(els['switch-user'], !WATCHING);
 
   poll();
