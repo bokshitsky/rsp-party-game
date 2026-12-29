@@ -244,12 +244,10 @@
     renderRounds(state);
     renderChampion(state);
 
-    if (WATCHING) {
-      const lastRound = els.rounds.firstElementChild;
-      if (state.phase === 'lobby') els['invite-block'].before(els['players-block']);
-      else if (lastRound) lastRound.after(els['players-block']);
-      else els.pending.after(els['players-block']);
-    }
+    const lastRound = els.rounds.firstElementChild;
+    if (state.phase === 'lobby') els['invite-block'].before(els['players-block']);
+    else if (lastRound) lastRound.after(els['players-block']);
+    else els.pending.after(els['players-block']);
   }
 
   /* ── Обмен с сервером ────────────────────────────── */
