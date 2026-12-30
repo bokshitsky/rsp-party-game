@@ -540,3 +540,47 @@ a.btn {
   .cell { width: 24px; height: 24px; }
   .strip { gap: 4px; }
 }
+
+.snow-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 0 12px auto;
+  min-height: 32px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.snow-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  color: #70a7dc;
+  opacity: .45;
+}
+
+.snow span {
+  position: absolute;
+  top: -40px;
+  animation: snowfall var(--fall) linear infinite,
+             sway var(--sway) ease-in-out infinite alternate;
+}
+
+@keyframes snowfall {
+  to { translate: 0 calc(100vh + 50px); }
+}
+
+@keyframes sway {
+  from { transform: translateX(-14px) rotate(-15deg); }
+  to { transform: translateX(14px) rotate(15deg); }
+}
